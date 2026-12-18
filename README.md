@@ -138,7 +138,7 @@ kubectl port-forward -n food-ordering svc/grafana 3000:3000
 |---|---|---|
 | [k8s/00-namespace.yaml](k8s/00-namespace.yaml) | `Namespace/food-ordering` | Isolates all application and monitoring resources |
 | [k8s/01-configmap.yaml](k8s/01-configmap.yaml) | `ConfigMap/food-ordering-config` | Non-sensitive config (`MYSQL_HOST=mysql.food-ordering.svc.cluster.local`, `MYSQL_PORT=3306`, `MYSQL_DATABASE=food`, `SERVER_PORT=8080`, `SPRING_DATASOURCE_URL`) |
-| [k8s/02-secret.yaml](k8s/02-secret.yaml) | `Secret/mysql-secret` | Credentials (`MYSQL_USER`, `MYSQL_PASSWORD`, `MYSQL_ROOT_PASSWORD`) |
+| [k8s/02-secret.yaml](k8s/02-secret.yaml) | `Secret/mysql-secret` | Database credential keys (`MYSQL_USER`, `MYSQL_PASSWORD`, `MYSQL_ROOT_PASSWORD`) |
 | [k8s/03-database-pvc.yaml](k8s/03-database-pvc.yaml) | `PersistentVolumeClaim/mysql-pvc` | `1Gi` `ReadWriteOnce` volume bound to Minikube's `standard` StorageClass |
 | [k8s/04-database.yaml](k8s/04-database.yaml) | `Deployment/mysql`, `Service/mysql` | Pinned `mysql:8.0.40` with `Recreate` strategy, `mysqladmin ping` probes, PVC mount `/var/lib/mysql`, ClusterIP `3306` |
 | [k8s/05-backend.yaml](k8s/05-backend.yaml) | `Deployment/backend`, `Service/backend` | `wait-for-mysql` initContainer, env vars from ConfigMap/Secret, CPU/memory requests (`100m`/`256Mi`) & limits (`500m`/`512Mi`), `/health` liveness & readiness probes, ClusterIP `8080` |
@@ -238,7 +238,7 @@ Defined in [prometheus/prometheus.yml](prometheus/prometheus.yml) and `ConfigMap
 | **Online Food Ordering UI** | http://localhost:8081 | `http://frontend.food-ordering.svc.cluster.local:80` (NodePort `30180`) |
 | **Backend API / Health / Metrics** | http://localhost:8081/api/menu, `/api/orders`, `/actuator/prometheus` | `http://backend.food-ordering.svc.cluster.local:8080` |
 | **Prometheus UI** | http://localhost:9090 | `http://prometheus.food-ordering.svc.cluster.local:9090` |
-| **Grafana UI** | http://localhost:3000 (`admin` / `admin`) | `http://grafana.food-ordering.svc.cluster.local:3000` |
+| **Grafana UI** | http://localhost:3000 | `http://grafana.food-ordering.svc.cluster.local:3000` |
 
 ---
 
@@ -292,3 +292,23 @@ Full verification log: [evidence/verification-output.txt](evidence/verification-
 kubectl delete -f k8s/monitoring/
 kubectl delete -f k8s/
 ```
+
+---
+
+## 15. Original Assignment Specification (SET B — ESE Question Paper SSED AI316B)
+
+| Particular | Details |
+|---|---|
+| Task | Deployment and Monitoring of an Online Food Ordering System |
+| Duration | 3 Hours |
+| Maximum Marks | 100 |
+| Questions | 2 (50 marks each) |
+
+### General Instructions Summary
+- **Baseline:** Supplied Angular frontend, Java Spring Boot backend, and MySQL database (`/api/menu`, `/api/orders`, `/health`, `/actuator/prometheus`).
+- **Kubernetes & Registry:** Standard Kubernetes YAML manifests (no cloud-provider-specific services) on Minikube/Kind, images published to Docker Hub, exposed via Ingress/NodePort/`kubectl port-forward`.
+- **Submission Workflow:** Fork the official Set B repository, complete work in your fork, commit and push regularly, open a Pull Request with student name, roll number, deployment details, application URL, and summary, and submit links/evidence on Moodle.
+
+### Marking Scheme Reference
+- **Q1 (50 Marks):** Dockerfiles/builds (6), image tagging & push (4), Namespace/Deployments/Services (10), ConfigMap & Secret (4), MySQL PVC & persistence (4), Ingress/NodePort & connectivity (4), resource requests/limits & health probes (4), demonstration & deployment evidence (4), documentation & submission quality (4).
+- **Q2 (50 Marks):** Spring Boot Actuator & Prometheus metrics (6), Prometheus scrape configuration & target verification (6), three PromQL queries & interpretation (8), Grafana datasource & dashboard panels (15), alert rule configuration & demonstration (10), documentation & evidence (5).
